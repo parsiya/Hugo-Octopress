@@ -1,10 +1,18 @@
-
 {{- /* Author: Parsia Hakimian https://github.com/parsiya/Hugo-Shortcodes */ -}}
 
 {{- /* imitates the imgcap plugin from Octopress
-  see readme or the above repository for usage */ -}}
+  see readme or the above repository for usage.
+  src: image path. title: tooltip, alt text, and the plain-text caption.
+  caption (optional): Markdown caption that replaces title under the image.
+  width/height (optional): pixels. height alone shrinks the image to that height. */ -}}
 
 <span class="caption-wrapper">
-  <img class="caption" src="{{ .Get "src" }}" title="{{ .Get "title" }}" alt="{{ .Get "title" }}">
-  <span class="caption-text">{{ .Get "title" }}</span>
+  <img class="caption" src="{{ .Get "src" }}" title="{{ .Get "title" }}" alt="{{ .Get "title" }}"
+    {{- with .Get "width" }} width="{{ . }}"{{ end -}}
+    {{- with .Get "height" }} height="{{ . }}"{{ end -}}
+    {{- /* CSS height: auto (e.g., in Hugo-Octopress) overrides height, so cap it to scale proportionally */ -}}
+    {{- if and (.Get "height") (not (.Get "width")) }} style="max-height: {{ strings.TrimSuffix "px" (.Get "height") | int }}px"{{ end -}}>
+  <span class="caption-text">
+    {{- with .Get "caption" }}{{ $.Page.RenderString . }}{{ else }}{{ .Get "title" }}{{ end -}}
+  </span>
 </span>

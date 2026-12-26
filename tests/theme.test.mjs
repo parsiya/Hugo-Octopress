@@ -7,6 +7,9 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 
+// Integration tests for the theme. Each test builds a throwaway Hugo site in
+// tests/.work/ and inspects the generated HTML and CSS.
+
 const tests = dirname(fileURLToPath(import.meta.url));
 const theme = resolve(tests, '..');
 const work = join(tests, '.work');
@@ -24,6 +27,8 @@ function write(path, content) {
   writeFileSync(path, content);
 }
 
+// Builds a site with the given languages and options, then checks every
+// language's pages. Returns the site source and output directories.
 function build(name, options = {}) {
   const codes = options.codes ?? ['en', 'fa'];
   const source = join(work, name);
@@ -48,6 +53,7 @@ function build(name, options = {}) {
     return [code, { locale: code, label: code, direction: rtl.has(code) ? 'rtl' : 'ltr',
       weight: index + 1, menus: { main: menu, sidebar: menu.filter(entry => ['Home', 'About', 'Base home', 'Base home slash'].includes(entry.name)) } }];
   }));
+  // Generate the site config and content for each language.
   const config = {
     baseURL: `https://example.org${basePath}`, title: 'Integration test',
     theme: basename(theme), themesDir: dirname(theme),
@@ -90,6 +96,7 @@ function build(name, options = {}) {
     return parseHTML(htmlFor(url)).document;
   }
   for (const code of codes) {
+    // Page language, direction, and sidebar placement.
     const home = `${basePath}${languagePath(code)}`;
     const persianLabels = code === 'fa' || (defaultLanguage === 'fa' && code !== 'en');
     const homepage = documentFor(home);
@@ -108,6 +115,7 @@ function build(name, options = {}) {
     for (const month of documentFor(`${home}post/`).querySelectorAll('.month')) assert.ok(month.textContent.trim(), `${code}: empty archive month`);
     if (code === 'en') assert.equal(article.querySelector('time').textContent, 'Oct 25, 2026');
     assert.equal(article.querySelector('#recent_posts').parentElement.querySelector('h1').textContent.trim(), persianLabels ? 'نوشته‌های تازه' : 'Recent Posts');
+    // Bidirectional text, code direction, and direction shortcodes.
     assert.equal(article.querySelector('.entry-content bdi strong').textContent, 'C++ (v1.2)');
     assert.equal(article.querySelector('.entry-content div[dir="ltr"] bdi[dir="rtl"]').textContent, 'שלום!');
     assert.equal(article.querySelector('bdi bdi[dir="ltr"]').textContent, 'C++');
@@ -124,6 +132,7 @@ function build(name, options = {}) {
     assert.ok(article.querySelector('div[dir="ltr"] figure.code'));
     assert.equal(article.querySelector('.entry-content div[dir="rtl"] > div[dir="ltr"] strong').textContent, 'block');
     assert.doesNotMatch(htmlFor(`${home}post/mixed/`), /<p>\s*<(?:div|figure)\b/);
+    // Menu links in navigation, mobile navigation, and the sidebar.
     for (const selector of ['.main-navigation a', '.mobile-nav option', 'aside.sidebar a']) {
       for (const name of ['Base home', 'Base home slash']) {
         const link = Array.from(article.querySelectorAll(selector)).find(element => element.textContent.trim() === name);
@@ -140,6 +149,7 @@ function build(name, options = {}) {
     assert.equal(article.querySelector('.main-navigation a[title="External"]').getAttribute('href'), 'https://example.net/');
     assert.equal(article.querySelector('.main-navigation a[title="Mail"]').getAttribute('href'), 'mailto:test@example.net');
     assert.equal(article.querySelector('.main-navigation a[title="Fragment"]').getAttribute('href'), '#local');
+    // Stylesheets, taxonomy links, language switcher, and other pages.
     assert.equal(!!article.querySelector(`link[href="${basePath}css/fonts.css"]`), !options.params?.disableGoogleFonts);
     assert.ok(article.querySelector(`link[href="${basePath}css/vazirmatn.css"]`));
     assert.ok(article.querySelector(`link[href="${basePath}css/fork-awesome.min.css"]`));
@@ -155,6 +165,7 @@ function build(name, options = {}) {
     assert.equal(article.querySelectorAll('link[hreflang]').length, codes.length - 1);
     assert.ok(documentFor(`${home}about/`).querySelector('article'));
     assert.ok(documentFor(`${home}404.html`).documentElement.textContent.includes(persianLabels ? 'صفحه پیدا نشد' : 'Not Found'));
+    // Compact index or paginated summaries with reading time.
     if (options.compact) {
       assert.ok(homepage.querySelector('table.allposts'));
       assert.equal(homepage.querySelector('.blog-index'), null);
@@ -166,6 +177,7 @@ function build(name, options = {}) {
       assert.ok(readOn.includes(options.params?.continueReadingText ?? (persianLabels ? 'ادامه مطلب' : 'Read On')));
     }
   }
+  // Generated CSS: code direction, search field, and sidebar grid layout.
   const firstArticle = documentFor(`${basePath}${languagePath(defaultLanguage)}post/mixed/`);
   const stylesheet = firstArticle.querySelector('link[href*="/css/hugo-octopress"]');
   const stylesheetPath = new URL(stylesheet.getAttribute('href'), config.baseURL).pathname.slice(basePath.length);
@@ -196,6 +208,7 @@ function build(name, options = {}) {
   const sidebarGrid = layoutRules.find(rule => rule.style['grid-area'] === 'sidebar');
   assert.ok(mainGrid.selectorText.includes('#content>article'));
   assert.equal(sidebarGrid.selectorText, 'aside.sidebar');
+  // Bundled Vazirmatn font files and their stylesheet.
   const fonts = join(output, 'fonts/vazirmatn');
   const files = {
     'Vazirmatn-Regular.woff2': 'e382101336c6eb32cfb31381c027d02d2e0354bad08f6a395d4088beb3db3d91',
@@ -212,6 +225,7 @@ function build(name, options = {}) {
   for (const file of Object.keys(files).filter(file => file.endsWith('.woff2'))) {
     assert.ok(css.includes(`../fonts/vazirmatn/${file}`));
   }
+  // English-only pages have no language switcher but still link the license.
   if (codes.includes('en')) {
     const englishHome = `${basePath}${languagePath('en')}`;
     const unpaired = documentFor(`${englishHome}post/unpaired/`);
@@ -221,17 +235,21 @@ function build(name, options = {}) {
   return { source, output };
 }
 
+// Routing: root and prefixed base paths, with and without the default
+// language in a subdirectory.
 for (const basePath of ['/', '/blog/']) {
   for (const subdir of [false, true]) {
     test(`routing ${basePath} default subdirectory=${subdir}`, () => build(`routing-${basePath === '/' ? 'root' : 'blog'}-${subdir}`, { basePath, subdir }));
   }
 }
+// Translations: every bundled locale, RTL-only sites, and label fallbacks.
 test('46 reference locales plus Urdu', () => {
   assert.equal(localeCodes.length, 46);
   build('all-locales', { codes: ['en', ...localeCodes.filter(code => code !== 'en'), 'ur'] });
 });
 test('single RTL language with English fallback', () => build('arabic-only', { codes: ['ar'] }));
 test('missing labels use the non-English default language', () => build('persian-default', { codes: ['fa', 'ar'] }));
+// Multihost: each language has its own domain.
 test('multihost translation and fallback license links retain their hosts', () => {
   const { source, output } = build('multihost');
   const configPath = join(source, 'hugo.json');
@@ -259,6 +277,7 @@ test('multihost translation and fallback license links retain their hosts', () =
     license: 'https://en.example.org/blog/license/',
   })));
 });
+// Layout options: compact index, sidebar position, and continue-reading label.
 test('compact index', () => build('compact', { compact: true }));
 test('left sidebar', () => build('sidebar-left', { params: { sidebarPosition: 'left' } }));
 test('right sidebar', () => build('sidebar-right', { params: { sidebarPosition: 'right' } }));
@@ -269,14 +288,30 @@ test('sidebar position is case-insensitive', () => {
 });
 test('compact index with left sidebar', () => build('compact-sidebar-left', { compact: true, params: { sidebarPosition: 'left' } }));
 test('custom continue-reading label', () => build('custom', { params: { continueReadingText: 'Custom read label' } }));
+// Shortcodes: an invalid direction must fail the build.
 test('invalid shortcode direction rejected', () => build('invalid', { invalid: true }));
+// Fonts: bundled Vazirmatn with and without the PT web fonts.
 test('bundled Vazirmatn at site root', () => build('vazirmatn-root', { basePath: '/' }));
 test('bundled Vazirmatn under deployment prefix without PT fonts', () => build('vazirmatn-prefix', { params: { disableGoogleFonts: true } }));
+// Example site: it builds, and imgcap renders dimensions and Markdown captions.
 test('bundled example site', () => {
   mkdirSync(work, { recursive: true });
+  const output = join(work, 'example-site');
   const result = spawnSync('hugo', ['--source', join(theme, 'exampleSite'),
     '--themesDir', dirname(theme), '--theme', basename(theme),
-    '--destination', join(work, 'example-site'), '--panicOnWarning'], { encoding: 'utf8' });
+    '--destination', output, '--panicOnWarning'], { encoding: 'utf8' });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+  const { document } = parseHTML(readFileSync(join(output, 'blog/2021-02-14-shortcodes-in-action/index.html'), 'utf8'));
+  const [image, captioned] = document.querySelectorAll('.caption-wrapper');
+  assert.equal(image.querySelector('img').getAttribute('width'), '303');
+  assert.equal(image.querySelector('img').getAttribute('height'), '384');
+  assert.equal(image.querySelector('.caption-text').textContent, 'The national parks preserve wild life');
+  assert.equal(image.querySelector('img').getAttribute('style'), null);
+  assert.equal(captioned.querySelector('img').getAttribute('style'), 'max-height: 200px');
+  assert.equal(captioned.querySelector('img').getAttribute('alt'), 'The national parks preserve wild life');
+  assert.equal(captioned.querySelector('.caption-text a').getAttribute('href'), 'https://www.loc.gov/item/98518597/');
+  assert.ok(captioned.querySelector('.caption-text br'));
+  assert.equal(captioned.querySelector('.caption-text strong').textContent, 'WPA Posters');
+  assert.equal(captioned.querySelector('.caption-text p'), null);
 });

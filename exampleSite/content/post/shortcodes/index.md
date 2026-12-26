@@ -106,11 +106,25 @@ True
 {{< /codecaption >}}
 
 # imgcap
-{{< imgcap title="The national parks preserve wild life" src="01.jpg" >}}
+Use optional `width` and `height` values in pixels. The image still scales
+proportionally to fit the page. With only `width`, the image uses that width
+unless it needs to shrink to fit. With only `height`, the image shrinks
+proportionally to that height but is never enlarged past its original size.
+
+{{< imgcap title="The national parks preserve wild life" src="01.jpg" width="303" height="384" >}}
 
 Image is named `The national parks preserve wild life`. Acquired from the
 Library of Congress' "Free to Use and Reuse: Work Projects Administration (WPA)
 Posters" collection at https://www.loc.gov/item/98518597/.
+
+Use the optional `caption` parameter for a Markdown caption. `title` is still
+used for the image's tooltip and alt text. Without `caption`, `title` is the
+plain-text caption. Wrap the caption in backticks and end a line with `\` to
+add a line break.
+
+{{< imgcap title="The national parks preserve wild life" src="01.jpg" height="200"
+    caption=`Acquired from the [Library of Congress](https://www.loc.gov/item/98518597/)\
+**WPA Posters** collection` >}}
 
 The same image using the markdown image tag.
 

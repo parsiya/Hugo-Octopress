@@ -46,30 +46,30 @@ Open `/blog/fa/post/mixed/`. For the locale matrix, use source
 ## Automated Coverage
 The eighteen tests cover:
 
-- Root and `/blog/` deployments with default-language subdirectories on/off.
-- Resolved menu page references, custom URLs, already-prefixed URLs, external
+* Root and `/blog/` deployments with default-language subdirectories on/off.
+* Resolved menu page references, custom URLs, already-prefixed URLs, external
   destinations, email links, fragments, and generated shared-asset URLs.
-- Exact deployment-root menu URLs with/without a trailing slash in desktop,
+* Exact deployment-root menu URLs with/without a trailing slash in desktop,
   mobile, and sidebar menus.
-- Configured document language/direction, translation links, unpaired pages,
+* Configured document language/direction, translation links, unpaired pages,
   RSS destinations, taxonomy links, page/404 output, and license fallback.
-- Nonempty localized labels, English fallback in an Arabic-only site, localized
+* Nonempty localized labels, English fallback in an Arabic-only site, localized
   dates with numeric-month fallback, and custom continue-reading labels.
-- Default-language fallback when Persian is the default and Arabic has no labels.
-- Desktop/mobile translation links and fallback license links across two hosts.
-- Classic pagination and compact-index output.
-- Default-right and explicit left/right sidebar configuration in both directions,
+* Default-language fallback when Persian is the default and Arabic has no labels.
+* Desktop/mobile translation links and fallback license links across two hosts.
+* Classic pagination and compact-index output.
+* Default-right and explicit left/right sidebar configuration in both directions,
   case-insensitive values, content-before-sidebar document order, named grid areas,
   and compact indexes.
-- Inline/block Markdown, nested direction shortcodes, and invalid directions.
-- Captioned code inside direction wrappers under safe Markdown settings, and
+* Inline/block Markdown, nested direction shortcodes, and invalid directions.
+* Captioned code inside direction wrappers under safe Markdown settings, and
   raw-HTML checks that nested blocks are not wrapped in paragraphs.
-- Heading/table inline-code content, fenced highlighted code, line-number tables,
+* Heading/table inline-code content, fenced highlighted code, line-number tables,
   code captions, and removal of internal shortcode placeholder tokens.
-- Parsed generated CSS requires LTR direction and Unicode isolation for all code.
-- Automatically loaded bundled Vazirmatn at root/prefixed URLs, independent of PT-font settings,
+* Parsed generated CSS requires LTR direction and Unicode isolation for all code.
+* Automatically loaded bundled Vazirmatn at root/prefixed URLs, independent of PT-font settings,
   with exact SHA-256 checks for both WOFF2 files and the upstream OFL notice.
-- A strict build of the bundled example site.
+* A strict build of the bundled example site.
 
 The locale inventory is checked into the runner: the 46 PaperMod dictionary codes
 inspected at revision `1181196`, plus Urdu. It is reference data, not copied
@@ -85,19 +85,19 @@ For CSS or direction changes, inspect both English and RTL examples at desktop,
 tablet, and narrow mobile widths. Record actual CSS viewport widths, not only
 requested browser dimensions.
 
-- Check sidebar placement, navigation wrapping, compact dates/titles, lists,
+* Check sidebar placement, navigation wrapping, compact dates/titles, lists,
   tables, captions, and document horizontal overflow.
-- Check `C++ (v1.2)`, Latin-first Persian sentences, nested phrases, full URLs,
+* Check `C++ (v1.2)`, Latin-first Persian sentences, nested phrases, full URLs,
   query strings, and parentheses belonging to either language.
-- Check single-backtick code in paragraphs, lists, headings, and table cells
+* Check single-backtick code in paragraphs, lists, headings, and table cells
   separately from triple-backtick fenced blocks and line-numbered code tables.
-- Confirm code stays LTR and line numbers stay before source columns, while
+* Confirm code stays LTR and line numbers stay before source columns, while
   surrounding Persian captions remain RTL.
-- Compare English font metrics and layout with the unmodified theme. Loading an
+* Compare English font metrics and layout with the unmodified theme. Loading an
   Arabic-script font must not replace Latin fonts; use `unicode-range` when needed.
-- Select and copy commands, URLs, and mixed-script text into a plain-text editor.
+* Select and copy commands, URLs, and mixed-script text into a plain-text editor.
   Compare pasted characters with source, not merely their visible positions.
-- Check Chromium, Firefox, and WebKit where available; report unavailable engines
+* Check Chromium, Firefox, and WebKit where available; report unavailable engines
   rather than implying cross-browser coverage.
 
 Current automated tests do not certify clipboard round-trips or arbitrary
@@ -133,12 +133,12 @@ formatting and directional isolation, which is a different product decision.
 
 Acceptance checks for that future commit:
 
-- Generate automatic, front-matter, and manual-divider summaries containing
+* Generate automatic, front-matter, and manual-divider summaries containing
   paragraphs, headings, lists, links, and inline direction shortcodes.
-- Check raw generated HTML as well as parsed DOM, since parsers repair bad nesting.
-- Verify summaries, read-on links, and `truncate=false` in English and RTL sites.
-- Compare classic-index spacing before/after; compact index must remain unchanged.
-- Decide preview heading sizes separately. A valid wrapper does not make headings
+* Check raw generated HTML as well as parsed DOM, since parsers repair bad nesting.
+* Verify summaries, read-on links, and `truncate=false` in English and RTL sites.
+* Compare classic-index spacing before/after; compact index must remain unchanged.
+* Decide preview heading sizes separately. A valid wrapper does not make headings
   smaller, and a front-matter summary is an authoring option, not the template fix.
 
 No summary-template behavior is changed by the test/documentation work.
